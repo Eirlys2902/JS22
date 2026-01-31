@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS22</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: sans-serif;
+            background-color: #e6dcc3;
+            background-image: radial-gradient(#d1c4a5 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 10px;
+            width: 100%;
+            height: 100%;
+            max-width: 1000px;
+            justify-content: center;
+            align-content: center;
+        }
+        .item {
+            width: 150px;
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 8px;
+            border: 5px solid #fdfbf7;
+            box-shadow: 0 6px 15px rgba(87, 73, 53, 0.3);
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+            filter: sepia(20%);
+            user-select: none;
+        }
+        .item:hover {
+            filter: sepia(0%);
+            transform: translateY(-5px);
+            z-index: 10;
+        }
+        .move {
+            opacity: 0.5;
+            border-color: #d1c4a5;
+            transform: scale(0.9);
+            cursor: grabbing;
+        }
+        .img-1 {
+            background-image: url('https://i.pinimg.com/736x/96/79/6d/96796daeb430fdc996a612fc1c9f7993.jpg');
+        }
+        .img-2 {
+            background-image: url('https://i.pinimg.com/736x/9d/09/0d/9d090d2ecae9b59d9c3484530dc2951c.jpg');
+        }
+        .img-3 {
+            background-image: url('https://i.pinimg.com/736x/22/25/db/2225db69f7d91815c24da987e21c5dfa.jpg');
+        }
+        .img-4 {
+            background-image: url('https://i.pinimg.com/736x/93/66/55/9366553f8836769354bfc98c4e8b7eec.jpg');
+        }
+        .img-5 {
+            background-image: url('https://i.pinimg.com/1200x/09/69/e7/0969e7e946704f3e724b6fc45a279eb8.jpg');
+        }
+        @media (max-width: 600px) {
+            .box {
+                gap: 10px;
+            }
+            .item {
+                width: calc(50% - 10px);
+                height: auto;
+                aspect-ratio: 1 / 1;
+                max-width: 28vh;
+                max-height: 28vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="item img-1" draggable="true"></div>
+        <div class="item img-2" draggable="true"></div>
+        <div class="item img-3" draggable="true"></div>
+        <div class="item img-4" draggable="true"></div>
+        <div class="item img-5" draggable="true"></div>
+    </div>
+    <script>
+        const items = document.querySelectorAll('.item');
+        const box = document.querySelector('.box');
+        items.forEach(el => {
+            el.addEventListener('dragstart', () => el.classList.add('move'));
+            el.addEventListener('dragend', () => el.classList.remove('move'));
+        });
+        box.addEventListener('dragover', e => {
+            e.preventDefault();
+            const after = getAfter(box, e.clientX, e.clientY);
+            const cur = document.querySelector('.move');
+            if (!after) {
+                box.appendChild(cur);
+            } else {
+                box.insertBefore(cur, after);
+            }
+        });
+        function getAfter(root, x, y) {
+            const els = [...root.querySelectorAll('.item:not(.move)')];
+            return els.reduce((res, node) => {
+                const rect = node.getBoundingClientRect();
+                const dx = x - rect.left - rect.width / 2;
+                const dy = y - rect.top - rect.height / 2;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d < res.d) {
+                    return { d: d, node: node };
+                } else {
+                    return res;
+                }
+            }, { d: Infinity }).node;
+        }
+    </script>
+</body>
+</html>
